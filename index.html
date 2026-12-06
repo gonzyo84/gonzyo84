@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>명품 리셀 20 보드</title>
+  <style>
+    :root {
+      --bg: #f6f4f0;
+      --surface: #ffffff;
+      --surface-2: #efece6;
+      --ink: #151514;
+      --ink-muted: #68655e;
+      --line: #e3dfd7;
+      --gold: #9a7b3e;
+      --gold-soft: rgba(154, 123, 62, 0.12);
+      --plus: #0e7c5b;
+      --plus-soft: rgba(14, 124, 91, 0.10);
+      --minus: #b42318;
+      --minus-soft: rgba(180, 35, 24, 0.08);
+      --warn: #b25e09;
+      --warn-soft: rgba(178, 94, 9, 0.10);
+      --shadow: 0 2px 10px rgba(21, 21, 20, 0.04);
+      --radius: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e0f11;
+        --surface: #17191d;
+        --surface-2: #202329;
+        --ink: #f3f1ed;
+        --ink-muted: #9b978f;
+        --line: #2a2d35;
+        --gold: #d4b06a;
+        --gold-soft: rgba(212, 176, 106, 0.14);
+        --plus: #34d399;
+        --plus-soft: rgba(52, 211, 153, 0.13);
+        --minus: #f87171;
+        --minus-soft: rgba(248, 113, 113, 0.12);
+        --warn: #fbbf24;
+        --warn-soft: rgba(251, 191, 36, 0.12);
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px calc(36px + env(safe-area-inset-bottom));
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      font-family: "Bodoni Moda", serif;
+      letter-spacing: 0.12em;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--plus);
+      margin-right: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-family: "JetBrains Mono", monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 17px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .brand-strip::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1 1 180px;
+      min-width: 0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .select-box {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-pill.on {
+      border-color: var(--plus);
+      background: var(--plus-soft);
+      color: var(--plus);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .card.pinned {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold-soft), var(--shadow);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+    .badge-brand {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+    .badge-liq-상, .badge-liq-중상 {
+      background: var(--plus-soft);
+      color: var(--plus);
+    }
+    .badge-liq-중, .badge-liq-중하 {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+    .badge-liq-하 {
+      background: var(--minus-soft);
+      color: var(--minus);
+    }
+
+    .pin-btn {
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 4px;
+      color: var(--ink-muted);
+    }
+    .pin-btn.on { color: var(--gold); }
+
+    .model-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 0;
+    }
+
+    .model-sub {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    .price-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .p-col { min-width: 0; }
+    .p-label {
+      font-size: 10px;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .p-num {
+      font-family: "JetBrains Mono", monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .p-num.plus { color: var(--plus); }
+    .p-num.minus { color: var(--minus); }
+
+    .card-note {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+      background: var(--bg);
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    .card-links {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .link-btn {
+      flex: 1;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .link-btn:hover { border-color: var(--gold); }
+
+    .calc-panel {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .calc-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+    }
+    .calc-res {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 15px;
+      font-weight: 700;
+      padding-top: 6px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--ink-muted);
+      font-size: 14px;
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 540px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+      .kpi { padding: 10px; }
+      .kpi-val { font-size: 14px; }
+      .price-box { padding: 8px; }
+      .p-num { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">Luxury Arbitrage Desk</div>
+        <h1>💎 명품 리셀 20 보드</h1>
+        <div class="meta-row">
+          <span><span class="dot"></span><span id="updatedAt">불러오는 중...</span></span>
+          <span>·</span>
+          <span id="scheduleNote">매일 10:00 · 16:00 자동 갱신</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" id="reloadBtn" type="button">🔄 최신 시세 불러오기</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">모니터링 품목</div>
+        <div class="kpi-val" id="kpiTotal">-</div>
+        <div class="kpi-sub" id="kpiPlusCount">플러스 -건</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">최고 예상 순익</div>
+        <div class="kpi-val" id="kpiTopProfit" style="color:var(--plus)">-</div>
+        <div class="kpi-sub" id="kpiTopName">-</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">관심 고정</div>
+        <div class="kpi-val" id="kpiPinned">0건</div>
+        <div class="kpi-sub">★ 클릭 시 상단 고정</div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="brand-strip" id="brandChips">
+        <button class="chip active" data-brand="ALL">전체</button>
+        <button class="chip" data-brand="Moncler">몽클레르</button>
+        <button class="chip" data-brand="Thom Browne">톰브라운</button>
+        <button class="chip" data-brand="Celine">셀린느</button>
+        <button class="chip" data-brand="Tom Ford">톰포드</button>
+        <button class="chip" data-brand="Other">기타</button>
+      </div>
+      <div class="toolbar">
+        <input class="search-box" id="searchInput" type="search" placeholder="모델명, 품번, 매입처 검색..." />
+        <label class="toggle-pill" id="plusToggle">
+          <input type="checkbox" id="plusOnly" style="display:none" />
+          <span>플러스만</span>
+        </label>
+        <select class="select-box" id="sortSelect">
+          <option value="profit">순익 높은 순</option>
+          <option value="margin">수익률 높은 순</option>
+          <option value="rank">기본 순번</option>
+        </select>
+      </div>
+    </section>
+
+    <main class="cards-grid" id="cardsGrid"></main>
+
+    <section class="calc-panel">
+      <div style="font-weight:700;font-size:14px;">🧮 크림 빠른 손익분기 계산기</div>
+      <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;" id="feeRuleText">크림 수수료 6.6% + 2,750원(VAT 포함) + 택배비 3,500원 차감</div>
+      <div class="calc-grid">
+        <div>
+          <div class="kpi-label">실매입가 (원)</div>
+          <input class="calc-input" id="calcBuy" type="number" value="880000" step="1000" />
+        </div>
+        <div>
+          <div class="kpi-label">크림 판매가 (원)</div>
+          <input class="calc-input" id="calcSell" type="number" value="1380000" step="1000" />
+        </div>
+        <div>
+          <div class="kpi-label">예상 순익 / 수익률</div>
+          <div class="calc-res" id="calcOut">+402,670원 (45.8%)</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      data: window.initialData || { updated_at: "", items: [] },
+      brand: "ALL",
+      plusOnly: false,
+      sort: "profit",
+      query: ""
+    };
+
+    const fmt = (n) => {
+      if (typeof n !== "number" || Number.isNaN(n)) return "-";
+      return n.toLocaleString("ko-KR") + "원";
+    };
+
+    const fmtSigned = (n) => {
+      if (typeof n !== "number" || Number.isNaN(n)) return "-";
+      return (n >= 0 ? "+" : "-") + Math.abs(n).toLocaleString("ko-KR") + "원";
+    };
+
+    const pinKey = (item) => "pin_" + item.brand + "_" + item.model.slice(0, 24);
+    const isPinned = (item) => localStorage.getItem(pinKey(item)) === "1";
+    const togglePin = (item) => {
+      const k = pinKey(item);
+      if (localStorage.getItem(k) === "1") localStorage.removeItem(k);
+      else localStorage.setItem(k, "1");
+      render();
+    };
+
+    function render() {
+      const items = Array.isArray(state.data.items) ? state.data.items : [];
+      document.getElementById("updatedAt").textContent = state.data.updated_at || "업데이트 대기";
+      if (state.data.schedule_note) {
+        document.getElementById("scheduleNote").textContent = state.data.schedule_note;
+      }
+      if (state.data.fee_rule) {
+        document.getElementById("feeRuleText").textContent = state.data.fee_rule;
+      }
+
+      const plusItems = items.filter((i) => i.profit > 0);
+      const top = [...items].sort((a, b) => b.profit - a.profit)[0];
+      const pinnedCount = items.filter(isPinned).length;
+
+      document.getElementById("kpiTotal").textContent = items.length + "개";
+      document.getElementById("kpiPlusCount").textContent = "플러스 " + plusItems.length + "건";
+      document.getElementById("kpiTopProfit").textContent = top ? fmtSigned(top.profit) : "-";
+      document.getElementById("kpiTopName").textContent = top ? (top.brand_kr + " " + top.model) : "-";
+      document.getElementById("kpiPinned").textContent = pinnedCount + "건";
+
+      let filtered = items.filter((item) => {
+        if (state.brand !== "ALL" && item.brand !== state.brand) return false;
+        if (state.plusOnly && item.profit <= 0) return false;
+        if (state.query) {
+          const q = state.query.toLowerCase();
+          const hay = [item.brand, item.brand_kr, item.model, item.code, item.buy_source, item.size, item.note].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const pa = isPinned(a) ? 1 : 0;
+        const pb = isPinned(b) ? 1 : 0;
+        if (pa !== pb) return pb - pa;
+        if (state.sort === "profit") return b.profit - a.profit;
+        if (state.sort === "margin") return b.margin_pct - a.margin_pct;
+        return a.rank - b.rank;
+      });
+
+      const grid = document.getElementById("cardsGrid");
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty">조건에 맞는 상품이 없어요.</div>';
+        return;
+      }
+
+      grid.innerHTML = "";
+      for (const item of filtered) {
+        const pinned = isPinned(item);
+        const card = document.createElement("article");
+        card.className = "card" + (pinned ? " pinned" : "");
+
+        const profitClass = item.profit >= 0 ? "plus" : "minus";
+        const liqClass = "badge-liq-" + (item.liquidity || "하");
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="badges">
+              <span class="badge badge-brand">${item.brand_kr}</span>
+              <span class="badge ${liqClass}">유동성 ${item.liquidity}</span>
+              <span class="badge">${item.trades || "-"}</span>
+            </div>
+            <button class="pin-btn ${pinned ? "on" : ""}" aria-label="관심 고정">${pinned ? "★" : "☆"}</button>
+          </div>
+          <div>
+            <h2 class="model-title">${item.model}</h2>
+            <div class="model-sub">${item.code || "-"} · 사이즈 ${item.size || "-"}</div>
+          </div>
+          <div class="price-box">
+            <div class="p-col">
+              <div class="p-label">${item.buy_source}</div>
+              <div class="p-num">${fmt(item.buy_price)}</div>
+            </div>
+            <div class="p-col">
+              <div class="p-label">${item.sell_source}</div>
+              <div class="p-num">${fmt(item.sell_price)}</div>
+            </div>
+            <div class="p-col">
+              <div class="p-label">예상 순익 (${item.margin_pct > 0 ? "+" : ""}${item.margin_pct}%)</div>
+              <div class="p-num ${profitClass}">${fmtSigned(item.profit)}</div>
+            </div>
+          </div>
+          ${item.note ? `<div class="card-note">${item.note}</div>` : ""}
+          <div class="card-links">
+            <a class="link-btn" href="${item.buy_url}" target="_blank" rel="noopener">매입처 열기 ↗</a>
+            <a class="link-btn" href="${item.sell_url}" target="_blank" rel="noopener">크림 시세 ↗</a>
+          </div>
+        `;
+        card.querySelector(".pin-btn").addEventListener("click", () => togglePin(item));
+        grid.appendChild(card);
+      }
+    }
+
+    document.getElementById("brandChips").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      document.querySelectorAll("#brandChips .chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+      state.brand = btn.dataset.brand;
+      render();
+    });
+
+    document.getElementById("plusToggle").addEventListener("click", () => {
+      const cb = document.getElementById("plusOnly");
+      cb.checked = !cb.checked;
+      state.plusOnly = cb.checked;
+      document.getElementById("plusToggle").classList.toggle("on", cb.checked);
+      render();
+    });
+
+    document.getElementById("sortSelect").addEventListener("change", (e) => {
+      state.sort = e.target.value;
+      render();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.query = e.target.value.trim();
+      render();
+    });
+
+    function updateCalc() {
+      const buy = Number(document.getElementById("calcBuy").value) || 0;
+      const sell = Number(document.getElementById("calcSell").value) || 0;
+      const net = Math.round(sell * 0.934 - 6250 - buy);
+      const pct = buy > 0 ? ((net / buy) * 100).toFixed(1) : "0.0";
+      const el = document.getElementById("calcOut");
+      el.textContent = `${fmtSigned(net)} (${net >= 0 ? "+" : ""}${pct}%)`;
+      el.style.color = net >= 0 ? "var(--plus)" : "var(--minus)";
+    }
+    document.getElementById("calcBuy").addEventListener("input", updateCalc);
+    document.getElementById("calcSell").addEventListener("input", updateCalc);
+
+    // 정적 GitHub Pages 호스팅용: 백엔드 대신 저장소의 data.json을 직접 읽는다.
+    async function refreshFromBackend() {
+      try {
+        const res = await fetch("./data.json", { cache: "no-store" });
+        if (res.ok) {
+          const fresh = await res.json();
+          if (fresh && Array.isArray(fresh.items)) {
+            state.data = fresh;
+            render();
+            return true;
+          }
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") refreshFromBackend();
+    });
+
+    render();
+    // 첫 로드에서도 항상 최신 data.json을 불러온다.
+    refreshFromBackend();
+
+    const reloadBtn = document.getElementById("reloadBtn");
+    if (reloadBtn) {
+      reloadBtn.addEventListener("click", async () => {
+        const label = reloadBtn.textContent;
+        reloadBtn.textContent = "⏳ 불러오는 중...";
+        const ok = await refreshFromBackend();
+        reloadBtn.textContent = ok ? "✅ 최신 시세 반영됨" : "⚠️ 다시 시도";
+        setTimeout(() => { reloadBtn.textContent = label; }, 1600);
+      });
+    }
+  </script>
+</body>
+</html>
