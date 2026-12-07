@@ -2657,13 +2657,13 @@
    "sell_url": "https://kream.co.kr/products/553390",
    "trades": "크림 거래 926",
    "liquidity": "중",
-   "buy_source": "몽클레르 공식 마야 25FW L20911A5360068950999",
-   "buy_price": 3110000,
-   "buy_url": "https://www.moncler.com/ko-kr/men/outerwear/short-down-jackets/moncler-maya-hooded-short-down-jacket-black-L20911A5360068950999.html",
-   "buy_label": "몽클레르 공식",
-   "profit": -1173530,
-   "margin_pct": -37.7,
-   "note": "[목표 매입 상한 1,886,000원] 크림 공개 최저 호가 2,080,000원, 크림 누적 거래 926건(12/07 23:0x~23:2x, 비로그인). 실측 매입가 3,110,000원 — 몽클레르 공식 마야 25FW L20911A5360068950999. 머스트잇 3,331,600원. 크림 시세 대비 큰 역마진."
+   "buy_source": "W컨셉 마야 숏 다운 블랙 (2,230,300원)",
+   "buy_price": 2230300,
+   "buy_url": "https://www.wconcept.co.kr/Product/307716395",
+   "buy_label": "W컨셉",
+   "profit": -293830,
+   "margin_pct": -13.2,
+   "note": "[목표 매입 상한 1,886,000원] 크림 공개 최저 호가 2,080,000원, 크림 누적 거래 926건(12/07 23:0x~23:2x, 비로그인). 실측 매입가 2,230,300원 — W컨셉 마야 숏 다운 블랙(Black·사이즈 5/6 표시, 일부 사이즈 재입고 알림). 공식몰 25FW 정가 3,110,000원, 머스트잇 26FW 2,271,800원, 필웨이 최저 2,382,000원(카키)."
   },
   {
    "rank": 122,
