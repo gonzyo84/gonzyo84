@@ -452,12 +452,12 @@
   <div class="wrap">
     <header>
       <div>
-        <div class="eyebrow">Luxury Arbitrage Desk</div>
+        <div class="eyebrow">Luxury Arbitrage Desk · KREAM Top 100</div>
         <h1>💎 리셀 수요·시세 보드</h1>
         <div class="meta-row">
           <span><span class="dot"></span><span id="updatedAt">불러오는 중...</span></span>
           <span>·</span>
-          <span id="scheduleNote">매일 10:00 · 16:00 자동 갱신</span>
+          <span id="scheduleNote">1시간마다 자동 갱신</span>
         </div>
       </div>
       <div class="header-actions">
@@ -486,11 +486,6 @@
     <section class="controls">
       <div class="brand-strip" id="brandChips">
         <button class="chip active" data-brand="ALL">전체</button>
-        <button class="chip" data-brand="Moncler">몽클레르</button>
-        <button class="chip" data-brand="Thom Browne">톰브라운</button>
-        <button class="chip" data-brand="Celine">셀린느</button>
-        <button class="chip" data-brand="Tech/Outdoor">전자·캠핑</button>
-        <button class="chip" data-brand="Other">기타</button>
       </div>
       <div class="toolbar">
         <input class="search-box" id="searchInput" type="search" placeholder="모델명, 품번, 매입처 검색..." />
@@ -538,14 +533,39 @@
     };
 
     const fmt = (n) => {
-      if (typeof n !== "number" || Number.isNaN(n)) return "-";
+      if (typeof n !== "number" || Number.isNaN(n)) return "미확인";
       return n.toLocaleString("ko-KR") + "원";
     };
 
     const fmtSigned = (n) => {
-      if (typeof n !== "number" || Number.isNaN(n)) return "-";
+      if (typeof n !== "number" || Number.isNaN(n)) return "—";
       return (n >= 0 ? "+" : "-") + Math.abs(n).toLocaleString("ko-KR") + "원";
     };
+
+    function renderBrandChips(items) {
+      const box = document.getElementById("brandChips");
+      if (box.dataset.built === "1") return;
+      const count = {};
+      items.forEach((i) => { count[i.brand_kr] = (count[i.brand_kr] || 0) + 1; });
+      const names = Object.keys(count).sort((a, b) => count[b] - count[a]);
+      const top = names.slice(0, 9);
+      window.__topBrands = top.map((n) => items.find((i) => i.brand_kr === n).brand);
+      top.forEach((name) => {
+        const b = document.createElement("button");
+        b.className = "chip";
+        b.dataset.brand = items.find((i) => i.brand_kr === name).brand;
+        b.textContent = name;
+        box.appendChild(b);
+      });
+      if (names.length > 9) {
+        const b = document.createElement("button");
+        b.className = "chip";
+        b.dataset.brand = "ETC";
+        b.textContent = "그 외";
+        box.appendChild(b);
+      }
+      box.dataset.built = "1";
+    }
 
     const pinKey = (item) => "pin_" + item.brand + "_" + item.model.slice(0, 24);
     const isPinned = (item) => localStorage.getItem(pinKey(item)) === "1";
@@ -566,19 +586,24 @@
         document.getElementById("feeRuleText").textContent = state.data.fee_rule;
       }
 
-      const plusItems = items.filter((i) => i.profit > 0);
-      const top = [...items].sort((a, b) => b.profit - a.profit)[0];
+      renderBrandChips(items);
+      const numeric = items.filter((i) => typeof i.profit === "number");
+      const plusItems = numeric.filter((i) => i.profit > 0);
+      const top = [...numeric].sort((a, b) => b.profit - a.profit)[0];
       const pinnedCount = items.filter(isPinned).length;
 
       document.getElementById("kpiTotal").textContent = items.length + "개";
-      document.getElementById("kpiPlusCount").textContent = "플러스 " + plusItems.length + "건";
+      document.getElementById("kpiPlusCount").textContent = "매입가 확인 " + numeric.length + "건 · 플러스 " + plusItems.length + "건";
       document.getElementById("kpiTopProfit").textContent = top ? fmtSigned(top.profit) : "-";
       document.getElementById("kpiTopName").textContent = top ? (top.brand_kr + " " + top.model) : "-";
       document.getElementById("kpiPinned").textContent = pinnedCount + "건";
 
       let filtered = items.filter((item) => {
-        if (state.brand !== "ALL" && item.brand !== state.brand) return false;
-        if (state.plusOnly && item.profit <= 0) return false;
+        if (state.brand === "ETC") {
+          const topBrands = window.__topBrands || [];
+          if (topBrands.includes(item.brand)) return false;
+        } else if (state.brand !== "ALL" && item.brand !== state.brand) return false;
+        if (state.plusOnly && !(typeof item.profit === "number" && item.profit > 0)) return false;
         if (state.query) {
           const q = state.query.toLowerCase();
           const hay = [item.brand, item.brand_kr, item.model, item.code, item.buy_source, item.size, item.note].join(" ").toLowerCase();
@@ -591,8 +616,8 @@
         const pa = isPinned(a) ? 1 : 0;
         const pb = isPinned(b) ? 1 : 0;
         if (pa !== pb) return pb - pa;
-        if (state.sort === "profit") return b.profit - a.profit;
-        if (state.sort === "margin") return b.margin_pct - a.margin_pct;
+        if (state.sort === "profit") return (b.profit ?? -Infinity) - (a.profit ?? -Infinity);
+        if (state.sort === "margin") return (b.margin_pct ?? -Infinity) - (a.margin_pct ?? -Infinity);
         return a.rank - b.rank;
       });
 
@@ -622,7 +647,7 @@
           </div>
           <div>
             <h2 class="model-title">${item.model}</h2>
-            <div class="model-sub">${item.code || "-"} · 사이즈 ${item.size || "-"}</div>
+            <div class="model-sub">${item.code || "-"}${item.size ? " · 사이즈 " + item.size : ""}</div>
           </div>
           <div class="price-box">
             <div class="p-col">
@@ -634,13 +659,13 @@
               <div class="p-num">${fmt(item.sell_price)}</div>
             </div>
             <div class="p-col">
-              <div class="p-label">예상 순익 (${item.margin_pct > 0 ? "+" : ""}${item.margin_pct}%)</div>
+              <div class="p-label">예상 순익 (${typeof item.margin_pct === "number" ? (item.margin_pct > 0 ? "+" : "") + item.margin_pct + "%" : "미확인"})</div>
               <div class="p-num ${profitClass}">${fmtSigned(item.profit)}</div>
             </div>
           </div>
           ${item.note ? `<div class="card-note">${item.note}</div>` : ""}
           <div class="card-links">
-            <a class="link-btn" href="${item.buy_url}" target="_blank" rel="noopener">매입처 열기 ↗</a>
+            <a class="link-btn" href="${item.buy_url}" target="_blank" rel="noopener">${item.buy_label || "매입처 열기"} ↗</a>
             <a class="link-btn" href="${item.sell_url}" target="_blank" rel="noopener">크림 시세 ↗</a>
           </div>
         `;
