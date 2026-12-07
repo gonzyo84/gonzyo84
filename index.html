@@ -544,7 +544,7 @@
 
     function renderBrandChips(items) {
       const box = document.getElementById("brandChips");
-      if (box.dataset.built === "1") return;
+      if (box.dataset.built === "1" || !items.length) return;
       const count = {};
       items.forEach((i) => { count[i.brand_kr] = (count[i.brand_kr] || 0) + 1; });
       const names = Object.keys(count).sort((a, b) => count[b] - count[a]);
