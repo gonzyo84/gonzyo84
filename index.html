@@ -500,7 +500,7 @@
         <div class="meta-row">
           <span><span class="dot"></span><span id="updatedAt">불러오는 중...</span></span>
           <span>·</span>
-          <span id="scheduleNote">1시간마다 자동 갱신</span>
+          <span id="scheduleNote">하루 4번 자동 업데이트</span><span>·</span><span id="boardVersion">v2 · 기회점수·신규 발굴 반영</span>
         </div>
       </div>
       <div class="header-actions">
@@ -531,6 +531,7 @@
         <button class="gtab active" data-group="ALL">전체 <span class="gtab-n" data-count="ALL">0</span></button>
         <button class="gtab" data-group="top100">크림 인기 Top 100 <span class="gtab-n" data-count="top100">0</span></button>
         <button class="gtab" data-group="luxury">명품 브랜드군 <span class="gtab-n" data-count="luxury">0</span></button>
+        <button class="gtab" data-group="discovered">신규 발굴 <span class="gtab-n" data-count="discovered">0</span></button>
       </div>
       <div class="brand-strip" id="brandChips">
         <button class="chip active" data-brand="ALL">전체</button>
@@ -654,11 +655,12 @@
       document.getElementById("kpiTotal").textContent = items.length + "개";
       const nTop = items.filter((i) => (i.group || "top100") === "top100").length;
       const nLux = items.filter((i) => i.group === "luxury").length;
+      const nDisc = items.filter((i) => i.group === "discovered").length;
       document.getElementById("kpiPlusCount").textContent =
-        "Top 100 " + nTop + " · 명품군 " + nLux + " · 매입가 확인 " + numeric.length + "건";
+        "Top 100 " + nTop + " · 명품군 " + nLux + " · 신규 발굴 " + nDisc + " · 수익권 " + plusItems.length + "건";
       document.querySelectorAll("#groupTabs .gtab-n").forEach((el) => {
         const key = el.dataset.count;
-        el.textContent = key === "ALL" ? items.length : key === "top100" ? nTop : nLux;
+        el.textContent = key === "ALL" ? items.length : key === "top100" ? nTop : key === "discovered" ? nDisc : nLux;
       });
       document.getElementById("kpiTopProfit").textContent = top ? fmtSigned(top.profit) : "-";
       document.getElementById("kpiTopName").textContent = top ? (top.brand_kr + " " + top.model) : "-";
@@ -703,12 +705,12 @@
 
         const profitClass = item.profit >= 0 ? "plus" : "minus";
         const liqClass = "badge-liq-" + (item.liquidity || "하");
-        const isLux = item.group === "luxury";
+        const isLux = item.group === "luxury"; const isDisc = item.group === "discovered";
 
         card.innerHTML = `
           <div class="card-top">
             <div class="badges">
-              <span class="badge ${isLux ? "badge-group-luxury" : "badge-group-top100"}">${isLux ? "명품군" : "Top 100"}</span>
+              <span class="badge ${isLux ? "badge-group-luxury" : "badge-group-top100"}">${isDisc ? "신규 발굴" : isLux ? "명품군" : "Top 100"}</span>
               <span class="badge badge-brand">${item.brand_kr}</span>
               <span class="badge ${liqClass}">유동성 ${item.liquidity}</span>
               <span class="badge">${item.trades || "-"}</span>${typeof item.profit==="number"?`<span class="badge badge-brand">기회점수 ${oppScore(item)}</span>`:""}
@@ -796,7 +798,7 @@
     // 정적 GitHub Pages 호스팅용: 백엔드 대신 저장소의 data.json을 직접 읽는다.
     async function refreshFromBackend() {
       try {
-        const res = await fetch("./data.json", { cache: "no-store" });
+        const res = await fetch("./data.json?v=" + Date.now(), { cache: "no-store" });
         if (res.ok) {
           const fresh = await res.json();
           if (fresh && Array.isArray(fresh.items)) {
