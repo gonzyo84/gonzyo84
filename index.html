@@ -530,7 +530,7 @@
       <div class="group-strip" id="groupTabs">
         <button class="gtab active" data-group="ALL">전체 <span class="gtab-n" data-count="ALL">0</span></button>
         <button class="gtab" data-group="top100">크림 인기 Top 100 <span class="gtab-n" data-count="top100">0</span></button>
-        <button class="gtab" data-group="luxury">명품 브랜드군 (14개) <span class="gtab-n" data-count="luxury">0</span></button>
+        <button class="gtab" data-group="luxury">명품 브랜드군 <span class="gtab-n" data-count="luxury">0</span></button>
       </div>
       <div class="brand-strip" id="brandChips">
         <button class="chip active" data-brand="ALL">전체</button>
@@ -542,7 +542,7 @@
           <span>플러스만</span>
         </label>
         <select class="select-box" id="sortSelect">
-          <option value="profit">순익 높은 순</option>
+          <option value="opp">기회점수 높은 순</option><option value="profit">순익 높은 순</option>
           <option value="margin">수익률 높은 순</option>
           <option value="rank">기본 순번</option>
         </select>
@@ -577,7 +577,7 @@
       brand: "ALL",
       group: "ALL",
       plusOnly: false,
-      sort: "profit",
+      sort: "opp",
       query: ""
     };
 
@@ -591,6 +591,11 @@
       return (n >= 0 ? "+" : "-") + Math.abs(n).toLocaleString("ko-KR") + "원";
     };
 
+    const liqScore=(i)=>({"상":30,"중상":24,"중":16,"중하":8,"하":2}[i.liquidity]??8);
+    const oppScore=(i)=>{ if(typeof i.profit!=="number") return -1;
+      let sc=Math.min(40,Math.max(0,(i.margin_pct||0)))+Math.min(30,Math.max(0,i.profit/10000))+liqScore(i);
+      if(i.liquidity==="하") sc=Math.min(sc,45); return Math.round(sc); };
+    const buyCap=(i)=> typeof i.sell_price==="number" ? Math.floor((i.sell_price*0.934-6250)/1.10/1000)*1000 : null;
     function renderBrandChips(items) {
       const box = document.getElementById("brandChips");
       if (!items.length) return;
@@ -678,6 +683,7 @@
         const pa = isPinned(a) ? 1 : 0;
         const pb = isPinned(b) ? 1 : 0;
         if (pa !== pb) return pb - pa;
+        if (state.sort === "opp") return oppScore(b)-oppScore(a);
         if (state.sort === "profit") return (b.profit ?? -Infinity) - (a.profit ?? -Infinity);
         if (state.sort === "margin") return (b.margin_pct ?? -Infinity) - (a.margin_pct ?? -Infinity);
         return a.rank - b.rank;
@@ -705,7 +711,7 @@
               <span class="badge ${isLux ? "badge-group-luxury" : "badge-group-top100"}">${isLux ? "명품군" : "Top 100"}</span>
               <span class="badge badge-brand">${item.brand_kr}</span>
               <span class="badge ${liqClass}">유동성 ${item.liquidity}</span>
-              <span class="badge">${item.trades || "-"}</span>
+              <span class="badge">${item.trades || "-"}</span>${typeof item.profit==="number"?`<span class="badge badge-brand">기회점수 ${oppScore(item)}</span>`:""}
             </div>
             <button class="pin-btn ${pinned ? "on" : ""}" aria-label="관심 고정">${pinned ? "★" : "☆"}</button>
           </div>
@@ -727,7 +733,7 @@
               <div class="p-num ${profitClass}">${fmtSigned(item.profit)}</div>
             </div>
           </div>
-          ${item.note ? `<div class="card-note">${item.note}</div>` : ""}
+          <div class="card-note">목표 매입 상한(수익률 10% 기준): <b>${fmt(buyCap(item))}</b> 이하로 사면 수익권</div>${item.note ? `<div class="card-note">${item.note}</div>` : ""}
           <div class="card-links">
             <a class="link-btn" href="${item.buy_url}" target="_blank" rel="noopener">${item.buy_label || "매입처 열기"} ↗</a>
             <a class="link-btn" href="${item.sell_url}" target="_blank" rel="noopener">크림 시세 ↗</a>
