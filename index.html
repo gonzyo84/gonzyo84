@@ -348,18 +348,6 @@
       color: var(--gold);
       border: 1px solid var(--gold-soft);
     }
-    .badge-src-jente {
-      background: rgba(212, 53, 28, 0.10);
-      color: #d4351c;
-    }
-    .badge-src-guhada {
-      background: rgba(43, 91, 181, 0.12);
-      color: #2b5bb5;
-    }
-    @media (prefers-color-scheme: dark) {
-      .badge-src-jente { color: #ff8a70; }
-      .badge-src-guhada { color: #8fb4ff; }
-    }
     .badge-liq-상, .badge-liq-중상 {
       background: var(--plus-soft);
       color: var(--plus);
@@ -544,8 +532,8 @@
         <button class="gtab" data-group="top100">크림 인기 Top 100 <span class="gtab-n" data-count="top100">0</span></button>
         <button class="gtab" data-group="luxury">명품 브랜드군 <span class="gtab-n" data-count="luxury">0</span></button>
         <button class="gtab" data-group="discovered">신규 발굴 <span class="gtab-n" data-count="discovered">0</span></button>
-        <button class="gtab" data-group="jente" data-src="jente">🛍️ 젠테스토어 <span class="gtab-n" data-count="jente">0</span></button>
-        <button class="gtab" data-group="guhada" data-src="guhada">구하다 <span class="gtab-n" data-count="guhada">0</span></button>
+        <button class="gtab" data-group="jente">젠테스토어 × 크림 1:1 <span class="gtab-n" data-count="jente">0</span></button>
+        <button class="gtab" data-group="guhada">구하다 × 크림 1:1 <span class="gtab-n" data-count="guhada">0</span></button>
       </div>
       <div class="brand-strip" id="brandChips">
         <button class="chip active" data-brand="ALL">전체</button>
@@ -611,15 +599,10 @@
       let sc=Math.min(40,Math.max(0,(i.margin_pct||0)))+Math.min(30,Math.max(0,i.profit/10000))+liqScore(i);
       if(i.liquidity==="하") sc=Math.min(sc,45); return Math.round(sc); };
     const buyCap=(i)=> typeof i.sell_price==="number" ? Math.floor((i.sell_price*0.934-6250)/1.10/1000)*1000 : null;
-    // 매입처(젠테스토어/구하다) 전용 분류: buy_url·buy_label·buy_source 또는 group 값으로 판별
-    const srcText=(i)=> ((i.buy_url||"")+" "+(i.buy_label||"")+" "+(i.buy_source||"")).toLowerCase();
-    const isJente=(i)=> srcText(i).includes("jente") || (i.buy_label||"").includes("젠테") || (i.buy_source||"").includes("젠테") || i.group === "jente";
-    const isGuhada=(i)=> srcText(i).includes("guhada") || (i.buy_label||"").includes("구하다") || (i.buy_source||"").includes("구하다") || i.group === "guhada";
-    const matchesGroup=(i, g)=> g === "ALL" ? true : g === "jente" ? isJente(i) : g === "guhada" ? isGuhada(i) : (i.group || "top100") === g;
     function renderBrandChips(items) {
       const box = document.getElementById("brandChips");
       if (!items.length) return;
-      const scoped = items.filter((i) => matchesGroup(i, state.group));
+      const scoped = state.group === "ALL" ? items : items.filter((i) => (i.group || "top100") === state.group);
       if (!scoped.length) return;
       if (box.dataset.builtGroup === state.group) return;
       const count = {};
@@ -675,21 +658,20 @@
       const nTop = items.filter((i) => (i.group || "top100") === "top100").length;
       const nLux = items.filter((i) => i.group === "luxury").length;
       const nDisc = items.filter((i) => i.group === "discovered").length;
-      const nJente = items.filter(isJente).length;
-      const nGuhada = items.filter(isGuhada).length;
+      const nJente = items.filter((i) => i.group === "jente").length;
+      const nGuhada = items.filter((i) => i.group === "guhada").length;
       document.getElementById("kpiPlusCount").textContent =
-        "Top 100 " + nTop + " · 명품군 " + nLux + " · 신규 발굴 " + nDisc + " · 젠테 " + nJente + " · 구하다 " + nGuhada + " · 수익권 " + plusItems.length + "건";
-      const groupCounts = { ALL: items.length, top100: nTop, luxury: nLux, discovered: nDisc, jente: nJente, guhada: nGuhada };
+        "Top 100 " + nTop + " · 명품군 " + nLux + " · 신규 발굴 " + nDisc + " · 젠테×크림 " + nJente + " · 구하다×크림 " + nGuhada + " · 수익권 " + plusItems.length + "건";
       document.querySelectorAll("#groupTabs .gtab-n").forEach((el) => {
         const key = el.dataset.count;
-        el.textContent = groupCounts[key] ?? 0;
+        el.textContent = key === "ALL" ? items.length : key === "top100" ? nTop : key === "discovered" ? nDisc : key === "jente" ? nJente : key === "guhada" ? nGuhada : nLux;
       });
       document.getElementById("kpiTopProfit").textContent = top ? fmtSigned(top.profit) : "-";
       document.getElementById("kpiTopName").textContent = top ? (top.brand_kr + " " + top.model) : "-";
       document.getElementById("kpiPinned").textContent = pinnedCount + "건";
 
       let filtered = items.filter((item) => {
-        if (!matchesGroup(item, state.group)) return false;
+        if (state.group !== "ALL" && (item.group || "top100") !== state.group) return false;
         if (state.brand === "ETC") {
           const topBrands = window.__topBrands || [];
           if (topBrands.includes(item.brand)) return false;
@@ -697,7 +679,7 @@
         if (state.plusOnly && !(typeof item.profit === "number" && item.profit > 0)) return false;
         if (state.query) {
           const q = state.query.toLowerCase();
-          const hay = [item.brand, item.brand_kr, item.model, item.code, item.buy_source, item.buy_label, item.size, item.note].join(" ").toLowerCase();
+          const hay = [item.brand, item.brand_kr, item.model, item.code, item.buy_source, item.size, item.note].join(" ").toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -727,14 +709,12 @@
 
         const profitClass = item.profit >= 0 ? "plus" : "minus";
         const liqClass = "badge-liq-" + (item.liquidity || "하");
-        const isLux = item.group === "luxury"; const isDisc = item.group === "discovered";
-        const isJt = isJente(item); const isGh = !isJt && isGuhada(item);
-        const srcBadge = isJt ? '<span class="badge badge-src-jente">젠테스토어</span>' : isGh ? '<span class="badge badge-src-guhada">구하다</span>' : "";
+        const isLux = item.group === "luxury"; const isDisc = item.group === "discovered"; const isJente = item.group === "jente"; const isGuhada = item.group === "guhada";
 
         card.innerHTML = `
           <div class="card-top">
             <div class="badges">
-              <span class="badge ${isLux ? "badge-group-luxury" : "badge-group-top100"}">${isDisc ? "신규 발굴" : isLux ? "명품군" : "Top 100"}</span>${srcBadge}
+              <span class="badge ${isLux ? "badge-group-luxury" : "badge-group-top100"}">${isJente ? "젠테 × 크림 1:1" : isGuhada ? "구하다 × 크림 1:1" : isDisc ? "신규 발굴" : isLux ? "명품군" : "Top 100"}</span>
               <span class="badge badge-brand">${item.brand_kr}</span>
               <span class="badge ${liqClass}">유동성 ${item.liquidity}</span>
               <span class="badge">${item.trades || "-"}</span>${typeof item.profit==="number"?`<span class="badge badge-brand">기회점수 ${oppScore(item)}</span>`:""}
